@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useScaffoldReadContract, useScaffoldWriteContract } from "~~/hooks/scaffold-eth";
-import { formatEther } from "viem";
+import { formatEther, parseEther } from "viem";
 
 export const AdminDashboard = () => {
     const [newCourseName, setNewCourseName] = useState("");
@@ -30,7 +30,7 @@ export const AdminDashboard = () => {
         try {
             await addCourse({
                 functionName: "addCourse",
-                args: [newCourseName, BigInt(Number(newCoursePrice) * 1e18), BigInt(newCourseCapacity)],
+                args: [newCourseName, parseEther(newCoursePrice), BigInt(newCourseCapacity)],
             });
             setNewCourseName("");
             setNewCoursePrice("");

@@ -61,7 +61,9 @@ const config: HardhatUserConfig = {
       accounts: [deployerPrivateKey],
     },
     sepolia: {
-      url: providerApiKey.startsWith("http") ? providerApiKey : `https://eth-sepolia.g.alchemy.com/v2/${providerApiKey}`,
+      url: providerApiKey.startsWith("http")
+        ? providerApiKey
+        : `https://eth-sepolia.g.alchemy.com/v2/${providerApiKey}`,
       accounts: [deployerPrivateKey],
     },
     arbitrum: {
