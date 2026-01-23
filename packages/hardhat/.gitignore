@@ -4,6 +4,9 @@ node_modules
 # env files
 .env
 
+# Dotenv file
+.env
+
 # coverage
 coverage
 coverage.json
