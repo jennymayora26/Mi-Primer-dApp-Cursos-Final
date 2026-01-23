@@ -6,20 +6,23 @@ import { config } from "hardhat";
 import password from "@inquirer/password";
 
 async function main() {
+  const plainKey = process.env.DEPLOYER_PRIVATE_KEY;
   const encryptedKey = process.env.DEPLOYER_PRIVATE_KEY_ENCRYPTED;
 
-  if (!encryptedKey) {
-    console.log("🚫️ You don't have a deployer account. Run `yarn generate` or `yarn account:import` first");
-    return;
-  }
-
-  const pass = await password({ message: "Enter your password to decrypt the private key:" });
   let wallet: Wallet;
-  try {
-    wallet = (await Wallet.fromEncryptedJson(encryptedKey, pass)) as Wallet;
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (e) {
-    console.log("❌ Failed to decrypt private key. Wrong password?");
+
+  if (plainKey) {
+    wallet = new Wallet(plainKey);
+  } else if (encryptedKey) {
+    const pass = await password({ message: "Enter your password to decrypt the private key:" });
+    try {
+      wallet = (await Wallet.fromEncryptedJson(encryptedKey, pass)) as Wallet;
+    } catch (e) {
+      console.log("❌ Failed to decrypt private key. Wrong password?");
+      return;
+    }
+  } else {
+    console.log("🚫️ You don't have a deployer account. Run `yarn generate` or `yarn account:import` first");
     return;
   }
 

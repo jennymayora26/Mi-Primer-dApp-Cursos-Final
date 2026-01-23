@@ -26,7 +26,22 @@ async function main() {
     return;
   }
 
+  const plainKey = process.env.DEPLOYER_PRIVATE_KEY;
   const encryptedKey = process.env.DEPLOYER_PRIVATE_KEY_ENCRYPTED;
+
+  if (plainKey) {
+    process.env.__RUNTIME_DEPLOYER_PRIVATE_KEY = plainKey;
+    const hardhat = spawn("hardhat", ["deploy", ...process.argv.slice(2)], {
+      stdio: "inherit",
+      env: process.env,
+      shell: process.platform === "win32",
+    });
+
+    hardhat.on("exit", code => {
+      process.exit(code || 0);
+    });
+    return;
+  }
 
   if (!encryptedKey) {
     console.log("🚫️ You don't have a deployer account. Run `yarn generate` or `yarn account:import` first");

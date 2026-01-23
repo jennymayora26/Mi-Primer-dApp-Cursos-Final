@@ -37,7 +37,9 @@ export const RPC_CHAIN_NAMES: Record<number, string> = {
 };
 
 export const getAlchemyHttpUrl = (chainId: number) => {
-  return scaffoldConfig.alchemyApiKey && RPC_CHAIN_NAMES[chainId]
+  if (!scaffoldConfig.alchemyApiKey) return undefined;
+  if (scaffoldConfig.alchemyApiKey.startsWith("http")) return scaffoldConfig.alchemyApiKey;
+  return RPC_CHAIN_NAMES[chainId]
     ? `https://${RPC_CHAIN_NAMES[chainId]}.g.alchemy.com/v2/${scaffoldConfig.alchemyApiKey}`
     : undefined;
 };
