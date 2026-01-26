@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import type { NextPage } from "next";
-import { StudentRegistration } from "~~/components/school/StudentRegistration";
-import { CourseList } from "~~/components/school/CourseList";
 import { AdminDashboard } from "~~/components/school/AdminDashboard";
+import { CourseList } from "~~/components/school/CourseList";
+import { StudentRegistration } from "~~/components/school/StudentRegistration";
 
 const Home: NextPage = () => {
   const [role, setRole] = useState<"student" | "admin">("student");
@@ -13,16 +13,10 @@ const Home: NextPage = () => {
     <div className="flex flex-col flex-grow pt-10 px-5 gap-10">
       <div className="flex justify-center mb-8">
         <div className="tabs tabs-boxed">
-          <a
-            className={`tab ${role === "student" ? "tab-active" : ""}`}
-            onClick={() => setRole("student")}
-          >
+          <a className={`tab ${role === "student" ? "tab-active" : ""}`} onClick={() => setRole("student")}>
             Estudiante
           </a>
-          <a
-            className={`tab ${role === "admin" ? "tab-active" : ""}`}
-            onClick={() => setRole("admin")}
-          >
+          <a className={`tab ${role === "admin" ? "tab-active" : ""}`} onClick={() => setRole("admin")}>
             Administrador
           </a>
         </div>
