@@ -19,13 +19,13 @@ export const AdminDashboard = () => {
   const { data: enrolledStudents } = useScaffoldReadContract({
     contractName: "School",
     functionName: "getStudentsByCourse",
-    args: selectedCourseId ? [selectedCourseId] : undefined,
+    args: [selectedCourseId ?? undefined],
   });
 
   const { data: approvedStudents } = useScaffoldReadContract({
     contractName: "School",
     functionName: "getApprovedStudentsByCourse",
-    args: selectedCourseId ? [selectedCourseId] : undefined,
+    args: [selectedCourseId ?? undefined],
   });
 
   const { writeContractAsync: addCourse } = useScaffoldWriteContract("School");
