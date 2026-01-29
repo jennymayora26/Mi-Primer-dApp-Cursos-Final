@@ -1,104 +1,212 @@
-//SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
+// Especifica la versión de Solidity compatible con este contrato
 pragma solidity >=0.8.0 <0.9.0;
 
-import "hardhat/console.sol";
+// Importa el contrato Ownable de OpenZeppelin para la gestión de permisos
 import "@openzeppelin/contracts/access/Ownable.sol";
 
+// Definición del contrato School que hereda de Ownable
 contract School is Ownable {
 
-    struct Course {
-        uint256 id;
-        string name;
-        uint256 price;
-        uint256 capacity;
-        uint256 enrolledCount;
-        bool isOpen;
-    }
-
-    struct Student {
-        string name;
-        string email;
-        address walletAddress;
-        uint256 enrolledCourseId;
-        bool hasPaid;
-        bool isApproved;
-        bool isRegistered;
-    }
-
-    uint256 public nextCourseId = 1;
-    mapping(uint256 => Course) public courses;
-    mapping(address => Student) public students;
-    mapping(uint256 => address[]) public courseStudents;
-
-    event CourseAdded(uint256 id, string name, uint256 price, uint256 capacity);
-    event StudentRegistered(address student, string name);
-    event PaymentReceived(address student, uint256 amount, uint256 courseId);
-    event StudentApproved(address student, uint256 courseId);
-    event FundsWithdrawn(address owner, uint256 amount);
-
+    // Constructor que inicializa el propietario del contrato con la dirección que lo despliega
     constructor() Ownable(msg.sender) {}
 
+    // Estructura que representa un curso dentro de la escuela
+    struct Course {
+        uint256 id;                 // Identificador único del curso
+        string name;                // Nombre del curso
+        uint256 price;              // Precio de inscripción en wei
+        uint256 capacity;           // Capacidad máxima de estudiantes
+        uint256 enrolledCount;      // Cantidad actual de estudiantes inscritos
+        bool isOpen;                // Estado que indica si el curso acepta inscripciones
+    }
+
+    // Estructura que representa a un estudiante
+    struct Student {
+        string name;               // Nombre del estudiante
+        string email;              // Correo electrónico del estudiante
+        address wallet;            // Dirección de la billetera del estudiante
+        uint256 enrolledCourseId;  // ID del curso en el que está inscrito
+        bool hasPaid;              // Indica si el estudiante ha realizado el pago
+        bool isApproved;           // Indica si el administrador ha aprobado la inscripción
+        bool isRegistered;         // Indica si el estudiante ya está registrado en el sistema
+    }
+
+    // Contador para generar el siguiente ID de curso disponible
+    uint256 public nextCourseId = 1;
+
+    // Almacenamiento de cursos mapeados por su ID
+    mapping(uint256 => Course) public courses;
+    // Almacenamiento de estudiantes mapeados por su dirección de billetera
+    mapping(address => Student) public students;
+    // Registro de las direcciones de estudiantes inscritos en cada curso (por ID de curso)
+    mapping(uint256 => address[]) public courseStudents;
+
+    // Eventos para notificar acciones importantes en la blockchain
+    event CourseAdded(uint256 indexed id, string name, uint256 price, uint256 capacity); // Se emite al añadir un curso
+    event StudentRegistered(address indexed student, string name);                        // Se emite al registrar un estudiante
+    event StudentEnrolled(address indexed student, uint256 indexed courseId, uint256 amount); // Se emite al inscribirse en un curso
+    event StudentApproved(address indexed student, uint256 courseId);                     // Se emite al aprobar un estudiante
+    event FundsWithdrawn(address indexed owner, uint256 amount);                         // Se emite al retirar fondos
+    event CourseRemoved(uint256 indexed id);                                             // Se emite al eliminar un curso
+
+    // Modificador para restringir el acceso solo a estudiantes ya registrados
     modifier onlyRegistered() {
-        require(students[msg.sender].isRegistered, "Must be registered");
+        require(students[msg.sender].isRegistered, "No estas registrado");
         _;
     }
 
+    // Función para que el propietario añada un nuevo curso
     function addCourse(string memory _name, uint256 _price, uint256 _capacity) public onlyOwner {
-        courses[nextCourseId] = Course(nextCourseId, _name, _price, _capacity, 0, true);
+        // Se crea y almacena el nuevo curso en el mapeo
+        courses[nextCourseId] = Course({
+            id: nextCourseId, 
+            name: _name, 
+            price: _price, 
+            capacity: _capacity, 
+            enrolledCount: 0, 
+            isOpen: true
+        });
+        
+        // Se emite el evento de curso añadido
         emit CourseAdded(nextCourseId, _name, _price, _capacity);
+        // Se incrementa el contador para el próximo curso
         nextCourseId++;
     }
 
+    // Función para que el propietario elimine un curso (si se creó por error)
+    function removeCourse(uint256 _courseId) public onlyOwner {
+        require(courses[_courseId].id != 0, "El curso no existe");
+        
+        // Eliminamos el curso del mapeo
+        delete courses[_courseId];
+        
+        // Emitimos el evento de eliminación
+        emit CourseRemoved(_courseId);
+    }
+
+    // Función para que el propietario apruebe la inscripción de un estudiante
+    function approveStudent(address _student) public onlyOwner {
+        Student storage student = students[_student];
+
+        // Verificaciones de seguridad antes de aprobar
+        require(student.isRegistered, "El estudiante no esta registrado");
+        require(student.hasPaid, "El estudiante no ha pagado");
+        require(!student.isApproved, "El estudiante ya esta aprobado");
+
+        // Se marca al estudiante como aprobado
+        student.isApproved = true;
+        // Se emite el evento de aprobación
+        emit StudentApproved(_student, student.enrolledCourseId);
+    }
+
+    // Función para que el propietario retire los fondos acumulados en el contrato
+    function withdraw() public onlyOwner {
+        uint256 balance = address(this).balance; // Obtiene el balance total del contrato
+        // Transfiere el balance al propietario
+        (bool sent, ) = owner().call{value: balance}("");
+        require(sent, "Fallo en la transferencia de fondos");
+
+        // Emite el evento de retiro de fondos
+        emit FundsWithdrawn(owner(), balance);
+    }
+
+    // Función para que un nuevo estudiante se registre en el sistema
     function registerStudent(string memory _name, string memory _email) public {
-        require(!students[msg.sender].isRegistered, "Already registered");
-        students[msg.sender] = Student(_name, _email, msg.sender, 0, false, false, true);
+        // Verifica que el estudiante no esté ya registrado
+        require(!students[msg.sender].isRegistered, "Ya te encuentras registrado");
+        // Crea el perfil del estudiante y lo guarda en el mapeo
+        students[msg.sender] = Student({
+            name: _name, 
+            email: _email, 
+            wallet: msg.sender, 
+            enrolledCourseId: 0, 
+            hasPaid: false, 
+            isApproved: false, 
+            isRegistered: true
+        });
+
+        // Emite el evento de registro de estudiante
         emit StudentRegistered(msg.sender, _name);
     }
 
-    function payCourse(uint256 _courseId) public payable onlyRegistered {
+    // Función para que un estudiante registrado se inscriba en un curso pagando el precio
+    function enrollInCourse(uint256 _courseId) public payable onlyRegistered {
         Course storage course = courses[_courseId];
-        require(course.isOpen, "Course not open");
-        require(course.enrolledCount < course.capacity, "Course full");
-        require(msg.value >= course.price, "Insufficient payment");
-        require(!students[msg.sender].hasPaid, "Already paid");
+        Student storage student = students[msg.sender];
 
-        students[msg.sender].enrolledCourseId = _courseId;
-        students[msg.sender].hasPaid = true;
-        // Optimization: Don't increment enrolledCount here if you want to wait for approval, 
-        // but typically payment reserves spot. We'll reserve it here.
-        course.enrolledCount++; 
+        // Validaciones para la inscripción
+        require(msg.sender != owner(), "El administrador no puede inscribirse en cursos");
+        require(course.id != 0, "El curso no existe o fue eliminado");
+        require(course.isOpen, "El curso esta cerrado");
+        require(course.enrolledCount < course.capacity, "El curso esta lleno");
+        require(student.enrolledCourseId == 0, "Ya estas inscrito en un curso");
+        require(msg.value == course.price, "Debes enviar el monto exacto del curso");
+
+        // Actualiza el estado del estudiante
+        student.enrolledCourseId = _courseId;
+        student.hasPaid = true;
+
+        // Actualiza el estado del curso e incrementa la cuenta de inscritos
+        course.enrolledCount++;
         courseStudents[_courseId].push(msg.sender);
 
-        emit PaymentReceived(msg.sender, msg.value, _courseId);
-    }
-
-    function getAllCourses() public view returns (Course[] memory) {
-        Course[] memory allCourses = new Course[](nextCourseId - 1);
-        for (uint256 i = 1; i < nextCourseId; i++) {
-            allCourses[i - 1] = courses[i];
+        // Si se alcanza la capacidad máxima, se cierra el curso automáticamente
+        if (course.enrolledCount == course.capacity) {
+            course.isOpen = false;
         }
-        return allCourses;
+
+        // Emite el evento de inscripción exitosa
+        emit StudentEnrolled(msg.sender, _courseId, msg.value);
     }
 
-    function approveStudent(address _studentAddr) public onlyOwner {
-        Student storage student = students[_studentAddr];
-        require(student.isRegistered, "Student not registered");
-        require(student.hasPaid, "Student has not paid");
-        require(!student.isApproved, "Already approved");
+    // Función de consulta para obtener la lista de todos los cursos registrados (que no han sido eliminados)
+    function getAllCourses() public view returns (Course[] memory) {
+        uint256 activeCount = 0;
+        for (uint256 i = 1; i < nextCourseId; i++) {
+            if (courses[i].id != 0) {
+                activeCount++;
+            }
+        }
 
-        student.isApproved = true;
-        emit StudentApproved(_studentAddr, student.enrolledCourseId);
+        Course[] memory list = new Course[](activeCount);
+        uint256 currentIndex = 0;
+        for (uint256 i = 1; i < nextCourseId; i++) {
+            if (courses[i].id != 0) {
+                list[currentIndex] = courses[i];
+                currentIndex++;
+            }
+        }
+        return list;
     }
 
-    function withdraw() public onlyOwner {
-        uint256 balance = address(this).balance;
-        (bool sent, ) = owner().call{value: balance}("");
-        require(sent, "Failed to send Ether");
-        emit FundsWithdrawn(msg.sender, balance);
-    }
-
-    // Helper to get all students for a course (for UI)
+    // Función de consulta para obtener las direcciones de los estudiantes de un curso específico
     function getStudentsByCourse(uint256 _courseId) public view returns (address[] memory) {
         return courseStudents[_courseId];
+    }
+
+    // Función de consulta para obtener solo los estudiantes aprobados de un curso específico
+    function getApprovedStudentsByCourse(uint256 _courseId) public view returns (address[] memory) {
+        address[] memory allStudents = courseStudents[_courseId];
+        uint256 approvedCount = 0;
+        
+        // Primero contamos cuántos están aprobados
+        for (uint256 i = 0; i < allStudents.length; i++) {
+            if (students[allStudents[i]].isApproved) {
+                approvedCount++;
+            }
+        }
+        
+        // Creamos el array con el tamaño exacto
+        address[] memory approvedList = new address[](approvedCount);
+        uint256 currentIndex = 0;
+        for (uint256 i = 0; i < allStudents.length; i++) {
+            if (students[allStudents[i]].isApproved) {
+                approvedList[currentIndex] = allStudents[i];
+                currentIndex++;
+            }
+        }
+        
+        return approvedList;
     }
 }

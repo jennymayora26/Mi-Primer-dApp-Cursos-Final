@@ -14,7 +14,7 @@ export const CourseList = () => {
   const handleJoin = async (courseId: bigint, price: bigint) => {
     try {
       await payCourse({
-        functionName: "payCourse",
+        functionName: "enrollInCourse",
         args: [courseId],
         value: price,
       });

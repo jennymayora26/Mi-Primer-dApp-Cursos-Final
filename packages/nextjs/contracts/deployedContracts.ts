@@ -40,7 +40,7 @@ const deployedContracts = {
           anonymous: false,
           inputs: [
             {
-              indexed: false,
+              indexed: true,
               internalType: "uint256",
               name: "id",
               type: "uint256",
@@ -71,7 +71,20 @@ const deployedContracts = {
           anonymous: false,
           inputs: [
             {
-              indexed: false,
+              indexed: true,
+              internalType: "uint256",
+              name: "id",
+              type: "uint256",
+            },
+          ],
+          name: "CourseRemoved",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            {
+              indexed: true,
               internalType: "address",
               name: "owner",
               type: "address",
@@ -109,32 +122,7 @@ const deployedContracts = {
           anonymous: false,
           inputs: [
             {
-              indexed: false,
-              internalType: "address",
-              name: "student",
-              type: "address",
-            },
-            {
-              indexed: false,
-              internalType: "uint256",
-              name: "amount",
-              type: "uint256",
-            },
-            {
-              indexed: false,
-              internalType: "uint256",
-              name: "courseId",
-              type: "uint256",
-            },
-          ],
-          name: "PaymentReceived",
-          type: "event",
-        },
-        {
-          anonymous: false,
-          inputs: [
-            {
-              indexed: false,
+              indexed: true,
               internalType: "address",
               name: "student",
               type: "address",
@@ -153,7 +141,32 @@ const deployedContracts = {
           anonymous: false,
           inputs: [
             {
+              indexed: true,
+              internalType: "address",
+              name: "student",
+              type: "address",
+            },
+            {
+              indexed: true,
+              internalType: "uint256",
+              name: "courseId",
+              type: "uint256",
+            },
+            {
               indexed: false,
+              internalType: "uint256",
+              name: "amount",
+              type: "uint256",
+            },
+          ],
+          name: "StudentEnrolled",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            {
+              indexed: true,
               internalType: "address",
               name: "student",
               type: "address",
@@ -195,7 +208,7 @@ const deployedContracts = {
           inputs: [
             {
               internalType: "address",
-              name: "_studentAddr",
+              name: "_student",
               type: "address",
             },
           ],
@@ -273,6 +286,19 @@ const deployedContracts = {
           type: "function",
         },
         {
+          inputs: [
+            {
+              internalType: "uint256",
+              name: "_courseId",
+              type: "uint256",
+            },
+          ],
+          name: "enrollInCourse",
+          outputs: [],
+          stateMutability: "payable",
+          type: "function",
+        },
+        {
           inputs: [],
           name: "getAllCourses",
           outputs: [
@@ -312,6 +338,25 @@ const deployedContracts = {
               internalType: "struct School.Course[]",
               name: "",
               type: "tuple[]",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [
+            {
+              internalType: "uint256",
+              name: "_courseId",
+              type: "uint256",
+            },
+          ],
+          name: "getApprovedStudentsByCourse",
+          outputs: [
+            {
+              internalType: "address[]",
+              name: "",
+              type: "address[]",
             },
           ],
           stateMutability: "view",
@@ -365,19 +410,6 @@ const deployedContracts = {
         {
           inputs: [
             {
-              internalType: "uint256",
-              name: "_courseId",
-              type: "uint256",
-            },
-          ],
-          name: "payCourse",
-          outputs: [],
-          stateMutability: "payable",
-          type: "function",
-        },
-        {
-          inputs: [
-            {
               internalType: "string",
               name: "_name",
               type: "string",
@@ -389,6 +421,19 @@ const deployedContracts = {
             },
           ],
           name: "registerStudent",
+          outputs: [],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [
+            {
+              internalType: "uint256",
+              name: "_courseId",
+              type: "uint256",
+            },
+          ],
+          name: "removeCourse",
           outputs: [],
           stateMutability: "nonpayable",
           type: "function",
@@ -422,7 +467,7 @@ const deployedContracts = {
             },
             {
               internalType: "address",
-              name: "walletAddress",
+              name: "wallet",
               type: "address",
             },
             {
@@ -480,7 +525,7 @@ const deployedContracts = {
   },
   11155111: {
     School: {
-      address: "0x04877A0c2Fb10F47118C047d06DBBaBe373F8628",
+      address: "0x1896Ad36d4C583C9Dd4d6c359e9F4BD9037E7130",
       abi: [
         {
           inputs: [],
@@ -513,7 +558,7 @@ const deployedContracts = {
           anonymous: false,
           inputs: [
             {
-              indexed: false,
+              indexed: true,
               internalType: "uint256",
               name: "id",
               type: "uint256",
@@ -544,7 +589,20 @@ const deployedContracts = {
           anonymous: false,
           inputs: [
             {
-              indexed: false,
+              indexed: true,
+              internalType: "uint256",
+              name: "id",
+              type: "uint256",
+            },
+          ],
+          name: "CourseRemoved",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            {
+              indexed: true,
               internalType: "address",
               name: "owner",
               type: "address",
@@ -582,32 +640,7 @@ const deployedContracts = {
           anonymous: false,
           inputs: [
             {
-              indexed: false,
-              internalType: "address",
-              name: "student",
-              type: "address",
-            },
-            {
-              indexed: false,
-              internalType: "uint256",
-              name: "amount",
-              type: "uint256",
-            },
-            {
-              indexed: false,
-              internalType: "uint256",
-              name: "courseId",
-              type: "uint256",
-            },
-          ],
-          name: "PaymentReceived",
-          type: "event",
-        },
-        {
-          anonymous: false,
-          inputs: [
-            {
-              indexed: false,
+              indexed: true,
               internalType: "address",
               name: "student",
               type: "address",
@@ -626,7 +659,32 @@ const deployedContracts = {
           anonymous: false,
           inputs: [
             {
+              indexed: true,
+              internalType: "address",
+              name: "student",
+              type: "address",
+            },
+            {
+              indexed: true,
+              internalType: "uint256",
+              name: "courseId",
+              type: "uint256",
+            },
+            {
               indexed: false,
+              internalType: "uint256",
+              name: "amount",
+              type: "uint256",
+            },
+          ],
+          name: "StudentEnrolled",
+          type: "event",
+        },
+        {
+          anonymous: false,
+          inputs: [
+            {
+              indexed: true,
               internalType: "address",
               name: "student",
               type: "address",
@@ -668,7 +726,7 @@ const deployedContracts = {
           inputs: [
             {
               internalType: "address",
-              name: "_studentAddr",
+              name: "_student",
               type: "address",
             },
           ],
@@ -746,6 +804,19 @@ const deployedContracts = {
           type: "function",
         },
         {
+          inputs: [
+            {
+              internalType: "uint256",
+              name: "_courseId",
+              type: "uint256",
+            },
+          ],
+          name: "enrollInCourse",
+          outputs: [],
+          stateMutability: "payable",
+          type: "function",
+        },
+        {
           inputs: [],
           name: "getAllCourses",
           outputs: [
@@ -785,6 +856,25 @@ const deployedContracts = {
               internalType: "struct School.Course[]",
               name: "",
               type: "tuple[]",
+            },
+          ],
+          stateMutability: "view",
+          type: "function",
+        },
+        {
+          inputs: [
+            {
+              internalType: "uint256",
+              name: "_courseId",
+              type: "uint256",
+            },
+          ],
+          name: "getApprovedStudentsByCourse",
+          outputs: [
+            {
+              internalType: "address[]",
+              name: "",
+              type: "address[]",
             },
           ],
           stateMutability: "view",
@@ -838,19 +928,6 @@ const deployedContracts = {
         {
           inputs: [
             {
-              internalType: "uint256",
-              name: "_courseId",
-              type: "uint256",
-            },
-          ],
-          name: "payCourse",
-          outputs: [],
-          stateMutability: "payable",
-          type: "function",
-        },
-        {
-          inputs: [
-            {
               internalType: "string",
               name: "_name",
               type: "string",
@@ -862,6 +939,19 @@ const deployedContracts = {
             },
           ],
           name: "registerStudent",
+          outputs: [],
+          stateMutability: "nonpayable",
+          type: "function",
+        },
+        {
+          inputs: [
+            {
+              internalType: "uint256",
+              name: "_courseId",
+              type: "uint256",
+            },
+          ],
+          name: "removeCourse",
           outputs: [],
           stateMutability: "nonpayable",
           type: "function",
@@ -895,7 +985,7 @@ const deployedContracts = {
             },
             {
               internalType: "address",
-              name: "walletAddress",
+              name: "wallet",
               type: "address",
             },
             {
@@ -948,7 +1038,7 @@ const deployedContracts = {
         renounceOwnership: "@openzeppelin/contracts/access/Ownable.sol",
         transferOwnership: "@openzeppelin/contracts/access/Ownable.sol",
       },
-      deployedOnBlock: 10108153,
+      deployedOnBlock: 10150371,
     },
   },
 } as const;
